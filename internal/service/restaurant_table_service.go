@@ -10,20 +10,13 @@ import (
 	"restobill/internal/repository"
 )
 
-// valid table statuses
-var validTableStatuses = map[string]bool{
-	"available": true,
-	"occupied":  true,
-	"reserved":  true,
-}
-
 // RestaurantTableService defines the interface for restaurant table business logic
 type RestaurantTableService interface {
 	CreateTable(ctx context.Context, req *dto.CreateRestaurantTableRequest) (*dto.RestaurantTableResponse, *errs.AppError)
 	GetAllTables(ctx context.Context) ([]dto.RestaurantTableResponse, *errs.AppError)
 	GetTableByID(ctx context.Context, id string) (*dto.RestaurantTableResponse, *errs.AppError)
 	UpdateTable(ctx context.Context, id string, req *dto.UpdateRestaurantTableRequest) (*dto.RestaurantTableResponse, *errs.AppError)
-	UpdateTableStatus(ctx context.Context, id string, req *dto.UpdateTableStatusRequest) (*dto.RestaurantTableResponse, *errs.AppError)
+	UpdateTableFlags(ctx context.Context, id string, req *dto.UpdateTableFlagsRequest) (*dto.RestaurantTableResponse, *errs.AppError)
 	DeleteTable(ctx context.Context, id string) *errs.AppError
 }
 
@@ -97,15 +90,29 @@ func (s *restaurantTableService) UpdateTable(ctx context.Context, id string, req
 	return toTableResponse(updated), nil
 }
 
-// UpdateTableStatus handles the business logic for updating table status
-func (s *restaurantTableService) UpdateTableStatus(ctx context.Context, id string, req *dto.UpdateTableStatusRequest) (*dto.RestaurantTableResponse, *errs.AppError) {
-	if !validTableStatuses[req.Status] {
-		return nil, errs.NewBadRequestError("invalid status: must be 'available', 'occupied', or 'reserved'")
+// UpdateTableFlags sets the reserved and/or disabled flag of a table.
+// A table that is in use cannot be disabled or reserved.
+func (s *restaurantTableService) UpdateTableFlags(ctx context.Context, id string, req *dto.UpdateTableFlagsRequest) (*dto.RestaurantTableResponse, *errs.AppError) {
+	if req.Reserved == nil && req.Disabled == nil {
+		return nil, errs.NewBadRequestError("provide 'reserved' and/or 'disabled'")
 	}
 
-	updated, appErr := s.repo.UpdateStatus(ctx, id, req.Status)
+	current, appErr := s.repo.GetByID(ctx, id)
 	if appErr != nil {
-		logger.ErrorF("service: failed to update table status: %v", appErr.Message)
+		return nil, appErr
+	}
+
+	inUse := current.Status == "occupied" || current.Status == "billing"
+	if req.Disabled != nil && *req.Disabled && inUse {
+		return nil, errs.NewConflictError("cannot disable a table that has a running order")
+	}
+	if req.Reserved != nil && *req.Reserved && current.Status == "occupied" {
+		return nil, errs.NewConflictError("cannot reserve a table that is in use")
+	}
+
+	updated, appErr := s.repo.UpdateFlags(ctx, id, req.Reserved, req.Disabled)
+	if appErr != nil {
+		logger.ErrorF("service: failed to update table flags: %v", appErr.Message)
 		return nil, appErr
 	}
 
@@ -126,10 +133,12 @@ func (s *restaurantTableService) DeleteTable(ctx context.Context, id string) *er
 // toTableResponse converts a domain RestaurantTable to a RestaurantTableResponse DTO
 func toTableResponse(t *domain.RestaurantTable) *dto.RestaurantTableResponse {
 	return &dto.RestaurantTableResponse{
-		ID:        t.ID,
-		Number:    t.Number,
-		Capacity:  t.Capacity,
-		Status:    t.Status,
-		CreatedAt: t.CreatedAt.Format("2006-01-02 15:04:05"),
+		ID:         t.ID,
+		Number:     t.Number,
+		Capacity:   t.Capacity,
+		Status:     t.Status,
+		IsReserved: t.IsReserved,
+		IsDisabled: t.IsDisabled,
+		CreatedAt:  t.CreatedAt.Format("2006-01-02 15:04:05"),
 	}
 }

@@ -90,22 +90,30 @@ func (h *RestaurantTableHandler) UpdateTable(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-// UpdateTableStatus handles PATCH /api/v1/tables/:id/status
-func (h *RestaurantTableHandler) UpdateTableStatus(c *gin.Context) {
+// UpdateTableFlags handles PATCH /api/v1/tables/:id/flags
+// Cashiers and admins can reserve a table. Only admins can disable one.
+func (h *RestaurantTableHandler) UpdateTableFlags(c *gin.Context) {
 	id := c.Param("id")
 	if _, err := uuid.Parse(id); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "invalid id format", "type": "Bad request"})
 		return
 	}
 
-	var req dto.UpdateTableStatusRequest
+	var req dto.UpdateTableFlagsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		logger.ErrorF("handler: invalid request body: %v", err)
 		c.JSON(http.StatusBadRequest, gin.H{"message": "invalid request body", "type": "Bad request"})
 		return
 	}
 
-	response, appErr := h.tableService.UpdateTableStatus(c.Request.Context(), id, &req)
+	if req.Disabled != nil {
+		if role, _ := c.Get("role"); role != "admin" {
+			c.JSON(http.StatusForbidden, gin.H{"message": "only admin can enable or disable a table", "type": "Authorization error"})
+			return
+		}
+	}
+
+	response, appErr := h.tableService.UpdateTableFlags(c.Request.Context(), id, &req)
 	if appErr != nil {
 		c.JSON(appErr.Code, appErr)
 		return

@@ -65,198 +65,214 @@ Later:    Split into microservices ONLY if needed
 ### Week 1: Database + Project Setup
 
 #### Phase 1: Project Skeleton (Day 1)
-- [ ] Initialize Go module
-- [ ] Create folder structure (cmd/, internal/, migrations/)
-- [ ] Create `.gitignore`, `.env`, `Makefile`
-- [ ] `git init` + first commit
+- [x] Initialize Go module
+- [x] Create folder structure (cmd/, internal/, migrations/)
+- [x] Create `.gitignore`, `.env`, `Makefile`
+- [x] `git init` + first commit
 
 #### Phase 2: Docker + Database (Day 2)
-- [ ] Write `docker-compose.yml` (PostgreSQL)
-- [ ] Run `docker compose up` — database is live
-- [ ] Connect to it and verify
+- [x] Write `docker-compose.yml` (PostgreSQL)
+- [x] Run `docker compose up` — database is live
+- [x] Connect to it and verify
 
 #### Phase 3: Database Schema (Day 3)
-- [ ] Write SQL migration files for all tables:
-  - [ ] `users`
-  - [ ] `categories`
-  - [ ] `menu_items`
-  - [ ] `tables`
-  - [ ] `orders`
-  - [ ] `order_items`
-  - [ ] `bills`
-  - [ ] `payments`
-- [ ] Run migrations — tables created
+- [x] Write SQL migration files for all tables:
+  - [x] `users`
+  - [x] `categories`
+  - [x] `menu_items`
+  - [x] `tables`
+  - [x] `orders`
+  - [x] `order_items`
+  - [x] `bills`
+  - [x] `payments`
+- [x] Run migrations — tables created
 
 #### Phase 4: Server + DB Connection (Day 4)
-- [ ] Write `main.go` — starts Gin server
-- [ ] Write `config.go` — loads env vars
-- [ ] Connect to PostgreSQL using pgx
-- [ ] Add `/api/v1/health` endpoint that pings the DB
+- [x] Write `main.go` — starts Gin server
+- [x] Write `config.go` — loads env vars
+- [x] Connect to PostgreSQL using pgx
+- [x] Add `/api/v1/health` endpoint that pings the DB
 
 #### Phase 5: Verify & Commit (Day 5)
-- [ ] Test health endpoint with curl/Postman
-- [ ] Verify all tables exist in DB
-- [ ] Clean up, document, commit to Git
+- [x] Test health endpoint with curl/Postman
+- [x] Verify all tables exist in DB
+- [x] Clean up, document, commit to Git
 
 ### Week 2: Menu Management API
 
 #### Phase 1: Category Domain + Repository (Day 1)
-- [ ] Create `internal/domain/category.go` — domain model
-- [ ] Create `internal/dto/category_dto.go` — request/response DTOs
-- [ ] Create `internal/repository/interfaces.go` — repository port (interface)
-- [ ] Create `internal/repository/category_repo.go` — PostgreSQL implementation
+- [x] Create `internal/domain/category.go` — domain model
+- [x] Create `internal/dto/category_dto.go` — request/response DTOs
+- [x] Create `internal/repository/interfaces.go` — repository port (interface)
+- [x] Create `internal/repository/category_repo.go` — PostgreSQL implementation
 
 #### Phase 2: Category Service + Handler (Day 2)
-- [ ] Create `internal/service/category_service.go` — business logic
-- [ ] Create `internal/handler/category_handler.go` — HTTP handlers
-- [ ] Wire routes in `internal/router/router.go`
-- [ ] Test CRUD with Postman (Create, Read, Update, Delete categories)
+- [x] Create `internal/service/category_service.go` — business logic
+- [x] Create `internal/handler/category_handler.go` — HTTP handlers
+- [x] Wire routes in `internal/router/router.go`
+- [x] Test CRUD with Postman (Create, Read, Update, Delete categories)
 
 #### Phase 3: Menu Item Domain + Repository (Day 3)
-- [ ] Create `internal/domain/menu_item.go` — domain model
-- [ ] Create `internal/dto/menu_item_dto.go` — request/response DTOs
-- [ ] Create `internal/repository/menu_item_repo.go` — PostgreSQL implementation
+- [x] Create `internal/domain/menu_item.go` — domain model
+- [x] Create `internal/dto/menu_item_dto.go` — request/response DTOs
+- [x] Create `internal/repository/menu_item_repo.go` — PostgreSQL implementation
 
 #### Phase 4: Menu Item Service + Handler (Day 4)
-- [ ] Create `internal/service/menu_item_service.go` — business logic
-- [ ] Create `internal/handler/menu_item_handler.go` — HTTP handlers
-- [ ] Wire routes in `internal/router/router.go`
-- [ ] Test CRUD with Postman (Create, Read, Update, Delete menu items)
-- [ ] Test filtering menu items by category
+- [x] Create `internal/service/menu_item_service.go` — business logic
+- [x] Create `internal/handler/menu_item_handler.go` — HTTP handlers
+- [x] Wire routes in `internal/router/router.go`
+- [x] Test CRUD with Postman (Create, Read, Update, Delete menu items)
+- [x] Test filtering menu items by category
 
 #### Phase 5: Seed Data + Verify + Commit (Day 5)
-- [ ] Create seed SQL script (sample categories + menu items)
-- [ ] Run seed data
-- [ ] Verify all endpoints with Postman
-- [ ] Commit to Git: `feat: complete week 2 - menu management API`
+- [x] Create seed SQL script (sample categories + menu items)
+- [x] Run seed data
+- [x] Verify all endpoints with Postman
+- [x] Commit to Git: `feat: complete week 2 - menu management API`
 
 ### Week 3: Order Management API
 
 #### Phase 1: Restaurant Table Domain + Repository (Day 1)
-- [ ] Create `internal/domain/restaurant_table.go` — domain model
-- [ ] Create `internal/dto/restaurant_table_dto.go` — request/response DTOs
-- [ ] Add `RestaurantTableRepository` interface to `interfaces.go`
-- [ ] Create `internal/repository/restaurant_table_repo.go` — PostgreSQL implementation
-- [ ] Create `internal/service/restaurant_table_service.go` — business logic
-- [ ] Create `internal/handler/restaurant_table_handler.go` — HTTP handlers
-- [ ] Wire routes and test CRUD + status update with Postman
+- [x] Create `internal/domain/restaurant_table.go` — domain model
+- [x] Create `internal/dto/restaurant_table_dto.go` — request/response DTOs
+- [x] Add `RestaurantTableRepository` interface to `interfaces.go`
+- [x] Create `internal/repository/restaurant_table_repo.go` — PostgreSQL implementation
+- [x] Create `internal/service/restaurant_table_service.go` — business logic
+- [x] Create `internal/handler/restaurant_table_handler.go` — HTTP handlers
+- [x] Wire routes and test CRUD + status update with Postman
 
 #### Phase 2: Order Domain + Repository (Day 2)
-- [ ] Create `internal/domain/order.go` — domain model (Order + OrderItem)
-- [ ] Create `internal/dto/order_dto.go` — request/response DTOs
-- [ ] Add `OrderRepository` interface to `interfaces.go`
-- [ ] Create `internal/repository/order_repo.go` — PostgreSQL implementation
+- [x] Create `internal/domain/order.go` — domain model (Order + OrderItem)
+- [x] Create `internal/dto/order_dto.go` — request/response DTOs
+- [x] Add `OrderRepository` interface to `interfaces.go`
+- [x] Create `internal/repository/order_repo.go` — PostgreSQL implementation
 
 #### Phase 3: Order Service + Handler (Day 3)
-- [ ] Create `internal/service/order_service.go` — business logic (create order, add items, update status)
-- [ ] Create `internal/handler/order_handler.go` — HTTP handlers
-- [ ] Wire routes in router
-- [ ] Test create order + add items with Postman
+- [x] Create `internal/service/order_service.go` — business logic (create order, add items, update status)
+- [x] Create `internal/handler/order_handler.go` — HTTP handlers
+- [x] Wire routes in router
+- [x] Test create order + add items with Postman
 
 #### Phase 4: Order Status Flow + Item Management (Day 4)
-- [ ] Implement order status transitions (open → served → billed → paid)
-- [ ] Add/remove items from an existing order
-- [ ] Update table status when order is created/completed
-- [ ] Test full order lifecycle with Postman
+- [x] Implement order status transitions (open → served → billed → paid)
+- [x] Add/remove items from an existing order
+- [x] Update table status when order is created/completed
+- [x] Test full order lifecycle with Postman
 
 #### Phase 5: Verify + Commit (Day 5)
-- [ ] Test all order endpoints with Postman
-- [ ] Verify table status changes correctly
-- [ ] Update PROGRESS.md
-- [ ] Commit to Git: `feat: complete week 3 - order management API`
+- [x] Test all order endpoints with Postman
+- [x] Verify table status changes correctly
+- [x] Update PROGRESS.md
+- [x] Commit to Git: `feat: complete week 3 - order management API`
 
 ### Week 4: Billing & Payments API
 
 #### Phase 1: Bill Domain + Repository (Day 1)
-- [ ] Create `internal/domain/bill.go` — domain model
-- [ ] Create `internal/dto/bill_dto.go` — request/response DTOs
-- [ ] Add `BillRepository` interface to `interfaces.go`
-- [ ] Create `internal/repository/bill_repo.go` — PostgreSQL implementation
+- [x] Create `internal/domain/bill.go` — domain model
+- [x] Create `internal/dto/bill_dto.go` — request/response DTOs
+- [x] Add `BillRepository` interface to `interfaces.go`
+- [x] Create `internal/repository/bill_repo.go` — PostgreSQL implementation
 
 #### Phase 2: Bill Service + Handler (Day 2)
-- [ ] Create `internal/service/bill_service.go` — business logic:
+- [x] Create `internal/service/bill_service.go` — business logic:
   - Generate bill from order (calculate subtotal from order items)
   - Tax calculation (configurable tax rate)
   - Discount application (amount or percentage)
   - Bill status management (pending/paid/void)
-- [ ] Create `internal/handler/bill_handler.go` — HTTP handlers
-- [ ] Wire routes and test bill generation with Postman
+- [x] Create `internal/handler/bill_handler.go` — HTTP handlers
+- [x] Wire routes and test bill generation with Postman
 
 #### Phase 3: Payment Domain + Repository (Day 3)
-- [ ] Create `internal/domain/payment.go` — domain model
-- [ ] Create `internal/dto/payment_dto.go` — request/response DTOs
-- [ ] Add `PaymentRepository` interface to `interfaces.go`
-- [ ] Create `internal/repository/payment_repo.go` — PostgreSQL implementation
+- [x] Create `internal/domain/payment.go` — domain model
+- [x] Create `internal/dto/payment_dto.go` — request/response DTOs
+- [x] Add `PaymentRepository` interface to `interfaces.go`
+- [x] Create `internal/repository/payment_repo.go` — PostgreSQL implementation
 
 #### Phase 4: Payment Service + Handler (Day 4)
-- [ ] Create `internal/service/payment_service.go` — business logic:
+- [x] Create `internal/service/payment_service.go` — business logic:
   - Record payment against a bill
   - Support multiple payment methods (cash/card/upi)
   - Auto-mark bill as paid when full amount received
   - Auto-update order status to paid
-- [ ] Create `internal/handler/payment_handler.go` — HTTP handlers
-- [ ] Wire routes and test full billing flow with Postman
+- [x] Create `internal/handler/payment_handler.go` — HTTP handlers
+- [x] Wire routes and test full billing flow with Postman
 
 #### Phase 5: Verify + Commit (Day 5)
-- [ ] Test complete flow: order → bill → payment → table freed
-- [ ] Test edge cases (bill for unpaid order, double payment, void bill)
-- [ ] Update PROGRESS.md
-- [ ] Commit to Git: `feat: complete week 4 - billing and payments API`
+- [x] Test complete flow: order → bill → payment → table freed
+- [x] Test edge cases (bill for unpaid order, double payment, void bill)
+- [x] Update PROGRESS.md
+- [x] Commit to Git: `feat: complete week 4 - billing and payments API`
 
 ### Week 5: Authentication & Authorization
 
 #### Phase 1: User Registration + Password Hashing (Day 1)
-- [ ] Create `internal/service/auth_service.go` — register user with bcrypt password
-- [ ] Create `internal/handler/auth_handler.go` — register endpoint
-- [ ] Create `internal/repository/user_repo.go` — user DB operations
-- [ ] Add `UserRepository` interface to `interfaces.go`
-- [ ] Wire routes: `POST /api/v1/auth/register`
-- [ ] Test: create admin, cashier, waiter users
+- [x] Create `internal/service/auth_service.go` — register user with bcrypt password
+- [x] Create `internal/handler/auth_handler.go` — register endpoint
+- [x] Create `internal/repository/user_repo.go` — user DB operations
+- [x] Add `UserRepository` interface to `interfaces.go`
+- [x] Wire routes: `POST /api/v1/auth/register`
+- [x] Test: create admin, cashier, waiter users
 
 #### Phase 2: JWT Login (Day 2)
-- [ ] Add JWT token generation to auth service (login with email + password)
-- [ ] Return JWT token with user info on successful login
-- [ ] Wire route: `POST /api/v1/auth/login`
-- [ ] Wire route: `GET /api/v1/auth/me` (get current user from token)
-- [ ] Test: login → receive token → use token in subsequent requests
+- [x] Add JWT token generation to auth service (login with email + password)
+- [x] Return JWT token with user info on successful login
+- [x] Wire route: `POST /api/v1/auth/login`
+- [x] Wire route: `GET /api/v1/auth/me` (get current user from token)
+- [x] Test: login → receive token → use token in subsequent requests
 
 #### Phase 3: Auth Middleware (Day 3)
-- [ ] Create `internal/middleware/auth.go` — JWT verification middleware
-- [ ] Extract user info from token and set in context
-- [ ] Protect all routes (except health, login, register)
-- [ ] Test: requests without token → 401, with valid token → works
+- [x] Create `internal/middleware/auth.go` — JWT verification middleware
+- [x] Extract user info from token and set in context
+- [x] Protect all routes (except health, login, register)
+- [x] Test: requests without token → 401, with valid token → works
 
 #### Phase 4: Role-Based Access Control (Day 4)
-- [ ] Create `internal/middleware/rbac.go` — role checking middleware
-- [ ] Define permissions:
+- [x] Create `internal/middleware/rbac.go` — role checking middleware
+- [x] Define permissions:
   - Admin: everything (manage menu, users, view reports, void bills)
   - Cashier: create orders, generate bills, record payments
   - Waiter: create orders, update order status, view menu
-- [ ] Apply role restrictions to routes
-- [ ] Test: waiter can't delete categories, cashier can't register users
+- [x] Apply role restrictions to routes
+- [x] Test: waiter can't delete categories, cashier can't register users
 
 #### Phase 5: Verify + Commit (Day 5)
-- [ ] Test full auth flow: register → login → use token → role restrictions
-- [ ] Remove hardcoded user UUID from order creation (use token's user)
-- [ ] Update PROGRESS.md
-- [ ] Commit to Git: `feat: complete week 5 - JWT auth with role-based access control`
+- [x] Test full auth flow: register → login → use token → role restrictions
+- [ ] Remove hardcoded user UUID from order creation (use token's user) -> moved to Week 5b, step 7
+- [x] Update PROGRESS.md
+- [x] Commit to Git: `feat: complete week 5 - JWT auth with role-based access control`
+
+### Week 5b: Backend refactor to the new billing model
+
+Why: the reference POS review showed that creating bills early (then voiding and rebilling)
+and taking partial payments over time cause most of our open bugs. See `docs/business-rules.md`.
+
+- [x] Step 1: Write `docs/business-rules.md` (order lifecycle, derived table status, bill, payment, roles)
+- [ ] Step 2: Derive table status from orders (migration 013, `PATCH /tables/:id/flags`, no manual occupied/available). Code written, run migration 013 and test in Postman
+- [ ] Step 3: Tax category per menu item, `GET /orders/:id/prebill` returning subtotal, CGST, SGST, service charge, discount, round-off, total. Integer paise in code. Unit tests
+- [ ] Step 4: Request bill (`billed`), and adding or removing items on a served or billed order reopens it
+- [ ] Step 5: Settlement `POST /orders/:id/settle`: payments list must equal the total, one transaction, cash tendered and change, card/UPI reference, sequential invoice number `INV-YYYY-00001`, order becomes `paid`
+- [ ] Step 6: Retire bill generate, bill void, bill discount and the partial-payment endpoints
+- [ ] Step 7: `created_by` from the login token, order number `ORD-n`, delivery customer fields, discount stored on the order with a reason, cancel reason, cancel from `billed` admin only
+- [ ] Step 8: Independent fixes: menu PUT keeps availability when omitted, menu delete returns 409 when ordered, validation errors return 400 not 500 (negative price or capacity, long names), password over 72 bytes
+- [ ] Step 9: Go tests for totals and settlement
 
 ### Week 6: Frontend — Core Pages
 
 Built story-by-story, phase-by-phase (UI needs visual verification at each step).
 
 #### Story 1: Project Setup + Login
-- [ ] Phase 1: Scaffold React + Vite + TypeScript in `frontend/`
-- [ ] Phase 2: Install & configure Tailwind CSS + shadcn/ui
-- [ ] Phase 3: Set up axios client with JWT interceptor + TanStack Query provider
-- [ ] Phase 4: Create Auth Context (store token, user, role)
-- [ ] Phase 5: Build Login page → call `/auth/login` → store token → redirect
+- [x] Phase 1: Scaffold React + Vite + TypeScript in `frontend/`
+- [x] Phase 2: Install & configure Tailwind CSS + shadcn/ui
+- [x] Phase 3: Set up axios client with JWT interceptor + TanStack Query provider
+- [x] Phase 4: Create Auth Context (store token, user, role)
+- [ ] Phase 5: Build Login page → call `/auth/login` → store token → redirect (written, browser test pending)
 
 #### Story 2: Layout + Protected Routes
 - [ ] Phase 1: App shell (navbar/sidebar)
 - [ ] Phase 2: Protected route wrapper (redirect to login if no token)
 - [ ] Phase 3: Role-based navigation (hide admin links from waiter/cashier)
 - [ ] Phase 4: Logout functionality
+- [ ] Phase 5: Home screen: table grid (derived status) and a "needs attention" panel (unpaid bills, open takeaway and delivery orders)
 
 #### Story 3: Menu Management (Admin)
 - [ ] Phase 1: Categories list page (TanStack Query)
@@ -265,17 +281,17 @@ Built story-by-story, phase-by-phase (UI needs visual verification at each step)
 - [ ] Phase 4: Menu item create/edit/delete + availability toggle
 
 #### Story 4: POS Screen (Order Creation)
-- [ ] Phase 1: Table selection view (grid showing available/occupied)
+- [ ] Phase 1: Table selection view (grid showing available/occupied/billing/reserved)
 - [ ] Phase 2: Menu display (categories + items) for selected order
 - [ ] Phase 3: Cart / order builder (add items, quantity, notes)
 - [ ] Phase 4: Create order → add items → submit
-- [ ] Phase 5: Order status update (served/billed)
+- [ ] Phase 5: Mark served, request bill, cancel order
 
 #### Story 5: Billing & Payment
-- [ ] Phase 1: Generate bill from order (show subtotal/tax/total)
-- [ ] Phase 2: Apply discount
-- [ ] Phase 3: Record payment (cash/card/upi, split payments)
-- [ ] Phase 4: Receipt view (printable)
+- [ ] Phase 1: Pre-bill view (subtotal, CGST, SGST, service charge, discount, round-off, total)
+- [ ] Phase 2: Apply discount with a reason
+- [ ] Phase 3: Settlement screen (cash keypad with change, card/UPI reference, split payment)
+- [ ] Phase 4: Receipt view (printable, 80 mm)
 
 ### Week 7: Frontend — Advanced
 
@@ -298,11 +314,11 @@ Built story-by-story, phase-by-phase (UI needs visual verification at each step)
 
 | Milestone | Deliverable | Status |
 |-----------|-------------|--------|
-| M1 | Project setup + DB schema + migrations running | ⬜ |
-| M2 | Menu CRUD API working (tested via Postman) | ⬜ |
-| M3 | Order creation + item management working | ⬜ |
-| M4 | Bill generation + payment recording working | ⬜ |
-| M5 | JWT auth + role-based access working | ⬜ |
+| M1 | Project setup + DB schema + migrations running | ✅ |
+| M2 | Menu CRUD API working (tested via Postman) | ✅ |
+| M3 | Order creation + item management working | ✅ |
+| M4 | Bill generation + payment recording working | 🔄 being refactored (Week 5b) |
+| M5 | JWT auth + role-based access working | ✅ |
 | M6 | Frontend POS screen + menu management | ⬜ |
 | M7 | Reports + receipts + table management | ⬜ |
 | M8 | Dockerized + deployed + documented | ⬜ |

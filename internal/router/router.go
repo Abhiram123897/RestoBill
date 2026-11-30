@@ -30,7 +30,7 @@ func Setup(dbClient *db.Client, cfg *config.Config) *gin.Engine {
 	tableService := service.NewRestaurantTableService(tableRepo)
 	orderService := service.NewOrderService(orderRepo, menuItemRepo, tableRepo)
 	billService := service.NewBillService(billRepo, orderRepo)
-	paymentService := service.NewPaymentService(paymentRepo, billRepo, orderRepo, tableRepo)
+	paymentService := service.NewPaymentService(paymentRepo, billRepo, orderRepo)
 	authService := service.NewAuthService(userRepo, cfg.JWTSecret)
 
 	// ===== Initialize Handlers =====
@@ -73,10 +73,10 @@ func Setup(dbClient *db.Client, cfg *config.Config) *gin.Engine {
 			protected.PATCH("/menu-items/:id/availability", menuItemHandler.UpdateAvailability)
 			protected.DELETE("/menu-items/:id", middleware.RoleMiddleware("admin"), menuItemHandler.DeleteMenuItem)
 
-			// Restaurant Tables (admin can create/update/delete, all can read/update status)
+			// Restaurant Tables (admin can create/update/delete, all can read, cashier/admin can reserve)
 			protected.GET("/tables", tableHandler.GetAllTables)
 			protected.GET("/tables/:id", tableHandler.GetTableByID)
-			protected.PATCH("/tables/:id/status", tableHandler.UpdateTableStatus)
+			protected.PATCH("/tables/:id/flags", middleware.RoleMiddleware("admin", "cashier"), tableHandler.UpdateTableFlags)
 			protected.POST("/tables", middleware.RoleMiddleware("admin"), tableHandler.CreateTable)
 			protected.PUT("/tables/:id", middleware.RoleMiddleware("admin"), tableHandler.UpdateTable)
 			protected.DELETE("/tables/:id", middleware.RoleMiddleware("admin"), tableHandler.DeleteTable)

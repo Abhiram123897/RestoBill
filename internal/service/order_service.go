@@ -64,8 +64,18 @@ func (s *orderService) CreateOrder(ctx context.Context, req *dto.CreateOrderRequ
 		return nil, errs.NewBadRequestError("table_id should not be provided for takeaway/delivery orders")
 	}
 
-	// Check if table already has an active order
+	// The table must exist, be enabled, and have no running order
+	var table *domain.RestaurantTable
 	if req.TableID != nil {
+		t, tableErr := s.tableRepo.GetByID(ctx, *req.TableID)
+		if tableErr != nil {
+			return nil, errs.NewBadRequestError("table not found")
+		}
+		if t.IsDisabled {
+			return nil, errs.NewBadRequestError("table is disabled")
+		}
+		table = t
+
 		activeOrder, _ := s.orderRepo.GetActiveOrderByTableID(ctx, *req.TableID)
 		if activeOrder != nil {
 			return nil, errs.NewConflictError("table already has an active order")
@@ -84,11 +94,12 @@ func (s *orderService) CreateOrder(ctx context.Context, req *dto.CreateOrderRequ
 		return nil, appErr
 	}
 
-	// Auto-update table status to "occupied" for dine-in orders
-	if req.OrderType == "dine_in" && req.TableID != nil {
-		_, appErr := s.tableRepo.UpdateStatus(ctx, *req.TableID, "occupied")
-		if appErr != nil {
-			logger.ErrorF("service: failed to update table status: %v", appErr.Message)
+	// Table status is derived from orders. The only thing to update is the reservation,
+	// which is fulfilled once the party sits down.
+	if table != nil && table.IsReserved {
+		notReserved := false
+		if _, flagErr := s.tableRepo.UpdateFlags(ctx, table.ID, &notReserved, nil); flagErr != nil {
+			logger.ErrorF("service: failed to clear table reservation: %v", flagErr.Message)
 		}
 	}
 
@@ -146,22 +157,6 @@ func (s *orderService) UpdateOrderStatus(ctx context.Context, id string, req *dt
 	if appErr != nil {
 		logger.ErrorF("service: failed to update order status: %v", appErr.Message)
 		return nil, appErr
-	}
-
-	// Auto-free the table when a dine-in order is paid
-	if req.Status == "paid" && updated.TableID != nil {
-		_, appErr := s.tableRepo.UpdateStatus(ctx, *updated.TableID, "available")
-		if appErr != nil {
-			logger.ErrorF("service: failed to free table: %v", appErr.Message)
-		}
-	}
-
-	// Auto-free the table when a dine-in order is cancelled
-	if req.Status == "cancelled" && updated.TableID != nil {
-		_, appErr := s.tableRepo.UpdateStatus(ctx, *updated.TableID, "available")
-		if appErr != nil {
-			logger.ErrorF("service: failed to free table: %v", appErr.Message)
-		}
 	}
 
 	return s.buildOrderResponse(ctx, updated)

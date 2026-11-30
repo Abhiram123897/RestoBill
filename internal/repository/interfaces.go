@@ -33,7 +33,7 @@ type RestaurantTableRepository interface {
 	GetAll(ctx context.Context) ([]domain.RestaurantTable, *errs.AppError)
 	GetByID(ctx context.Context, id string) (*domain.RestaurantTable, *errs.AppError)
 	Update(ctx context.Context, table *domain.RestaurantTable) (*domain.RestaurantTable, *errs.AppError)
-	UpdateStatus(ctx context.Context, id string, status string) (*domain.RestaurantTable, *errs.AppError)
+	UpdateFlags(ctx context.Context, id string, reserved *bool, disabled *bool) (*domain.RestaurantTable, *errs.AppError)
 	Delete(ctx context.Context, id string) *errs.AppError
 }
 

@@ -10,6 +10,31 @@ import (
 	"restobill/internal/logger"
 )
 
+// tableSelect reads a table together with its derived status.
+// Status is calculated from the table's orders, see docs/business-rules.md.
+const tableSelect = `
+	SELECT t.id, t.number, t.capacity, t.is_reserved, t.is_disabled,
+		CASE
+			WHEN t.is_disabled THEN 'disabled'
+			WHEN EXISTS (SELECT 1 FROM orders o WHERE o.table_id = t.id AND o.status IN ('open', 'served')) THEN 'occupied'
+			WHEN EXISTS (SELECT 1 FROM orders o WHERE o.table_id = t.id AND o.status = 'billed') THEN 'billing'
+			WHEN t.is_reserved THEN 'reserved'
+			ELSE 'available'
+		END AS status,
+		t.created_at
+	FROM restaurant_tables t`
+
+// tableScanner is satisfied by both pgx.Row and pgx.Rows
+type tableScanner interface {
+	Scan(dest ...any) error
+}
+
+func scanTable(s tableScanner) (domain.RestaurantTable, error) {
+	var t domain.RestaurantTable
+	err := s.Scan(&t.ID, &t.Number, &t.Capacity, &t.IsReserved, &t.IsDisabled, &t.Status, &t.CreatedAt)
+	return t, err
+}
+
 // restaurantTableRepo implements RestaurantTableRepository using PostgreSQL
 type restaurantTableRepo struct {
 	pool *pgxpool.Pool
@@ -22,16 +47,10 @@ func NewRestaurantTableRepository(pool *pgxpool.Pool) RestaurantTableRepository 
 
 // Create inserts a new restaurant table into the database
 func (r *restaurantTableRepo) Create(ctx context.Context, table *domain.RestaurantTable) (*domain.RestaurantTable, *errs.AppError) {
-	query := `
-		INSERT INTO restaurant_tables (number, capacity)
-		VALUES ($1, $2)
-		RETURNING id, number, capacity, status, created_at`
+	query := `INSERT INTO restaurant_tables (number, capacity) VALUES ($1, $2) RETURNING id`
 
-	var t domain.RestaurantTable
-	err := r.pool.QueryRow(ctx, query, table.Number, table.Capacity).Scan(
-		&t.ID, &t.Number, &t.Capacity, &t.Status, &t.CreatedAt,
-	)
-	if err != nil {
+	var id string
+	if err := r.pool.QueryRow(ctx, query, table.Number, table.Capacity).Scan(&id); err != nil {
 		if pgErr := db.AsPgError(err); pgErr != nil {
 			if db.IsUniqueViolation(pgErr) {
 				return nil, errs.NewConflictError("table with this number already exists")
@@ -41,14 +60,12 @@ func (r *restaurantTableRepo) Create(ctx context.Context, table *domain.Restaura
 		return nil, errs.NewInternalServerError("failed to create restaurant table")
 	}
 
-	return &t, nil
+	return r.GetByID(ctx, id)
 }
 
 // GetAll retrieves all restaurant tables ordered by number
 func (r *restaurantTableRepo) GetAll(ctx context.Context) ([]domain.RestaurantTable, *errs.AppError) {
-	query := `SELECT id, number, capacity, status, created_at FROM restaurant_tables ORDER BY number ASC`
-
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.pool.Query(ctx, tableSelect+` ORDER BY t.number ASC`)
 	if err != nil {
 		logger.ErrorF("failed to get restaurant tables: %v", err)
 		return nil, errs.NewInternalServerError("failed to get restaurant tables")
@@ -57,8 +74,8 @@ func (r *restaurantTableRepo) GetAll(ctx context.Context) ([]domain.RestaurantTa
 
 	var tables []domain.RestaurantTable
 	for rows.Next() {
-		var t domain.RestaurantTable
-		if err := rows.Scan(&t.ID, &t.Number, &t.Capacity, &t.Status, &t.CreatedAt); err != nil {
+		t, err := scanTable(rows)
+		if err != nil {
 			logger.ErrorF("failed to scan restaurant table: %v", err)
 			return nil, errs.NewInternalServerError("failed to scan restaurant table")
 		}
@@ -70,12 +87,7 @@ func (r *restaurantTableRepo) GetAll(ctx context.Context) ([]domain.RestaurantTa
 
 // GetByID retrieves a single restaurant table by its ID
 func (r *restaurantTableRepo) GetByID(ctx context.Context, id string) (*domain.RestaurantTable, *errs.AppError) {
-	query := `SELECT id, number, capacity, status, created_at FROM restaurant_tables WHERE id = $1`
-
-	var t domain.RestaurantTable
-	err := r.pool.QueryRow(ctx, query, id).Scan(
-		&t.ID, &t.Number, &t.Capacity, &t.Status, &t.CreatedAt,
-	)
+	t, err := scanTable(r.pool.QueryRow(ctx, tableSelect+` WHERE t.id = $1`, id))
 	if err != nil {
 		logger.ErrorF("failed to get restaurant table by id: %v", err)
 		return nil, errs.NewNotFoundError("table not found")
@@ -84,19 +96,12 @@ func (r *restaurantTableRepo) GetByID(ctx context.Context, id string) (*domain.R
 	return &t, nil
 }
 
-// Update modifies an existing restaurant table
+// Update modifies the number and capacity of a restaurant table
 func (r *restaurantTableRepo) Update(ctx context.Context, table *domain.RestaurantTable) (*domain.RestaurantTable, *errs.AppError) {
-	query := `
-		UPDATE restaurant_tables
-		SET number = $1, capacity = $2
-		WHERE id = $3
-		RETURNING id, number, capacity, status, created_at`
+	query := `UPDATE restaurant_tables SET number = $1, capacity = $2 WHERE id = $3 RETURNING id`
 
-	var t domain.RestaurantTable
-	err := r.pool.QueryRow(ctx, query, table.Number, table.Capacity, table.ID).Scan(
-		&t.ID, &t.Number, &t.Capacity, &t.Status, &t.CreatedAt,
-	)
-	if err != nil {
+	var id string
+	if err := r.pool.QueryRow(ctx, query, table.Number, table.Capacity, table.ID).Scan(&id); err != nil {
 		if pgErr := db.AsPgError(err); pgErr != nil {
 			if db.IsUniqueViolation(pgErr) {
 				return nil, errs.NewConflictError("table with this number already exists")
@@ -106,27 +111,24 @@ func (r *restaurantTableRepo) Update(ctx context.Context, table *domain.Restaura
 		return nil, errs.NewNotFoundError("table not found")
 	}
 
-	return &t, nil
+	return r.GetByID(ctx, id)
 }
 
-// UpdateStatus changes the status of a restaurant table
-func (r *restaurantTableRepo) UpdateStatus(ctx context.Context, id string, status string) (*domain.RestaurantTable, *errs.AppError) {
+// UpdateFlags sets the reserved and/or disabled flags. A nil value leaves that flag unchanged.
+func (r *restaurantTableRepo) UpdateFlags(ctx context.Context, id string, reserved *bool, disabled *bool) (*domain.RestaurantTable, *errs.AppError) {
 	query := `
 		UPDATE restaurant_tables
-		SET status = $1
-		WHERE id = $2
-		RETURNING id, number, capacity, status, created_at`
+		SET is_reserved = COALESCE($1, is_reserved), is_disabled = COALESCE($2, is_disabled)
+		WHERE id = $3
+		RETURNING id`
 
-	var t domain.RestaurantTable
-	err := r.pool.QueryRow(ctx, query, status, id).Scan(
-		&t.ID, &t.Number, &t.Capacity, &t.Status, &t.CreatedAt,
-	)
-	if err != nil {
-		logger.ErrorF("failed to update table status: %v", err)
+	var updatedID string
+	if err := r.pool.QueryRow(ctx, query, reserved, disabled, id).Scan(&updatedID); err != nil {
+		logger.ErrorF("failed to update table flags: %v", err)
 		return nil, errs.NewNotFoundError("table not found")
 	}
 
-	return &t, nil
+	return r.GetByID(ctx, updatedID)
 }
 
 // Delete removes a restaurant table by its ID
